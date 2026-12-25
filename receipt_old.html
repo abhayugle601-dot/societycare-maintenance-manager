@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="receipt card p-4 mx-auto" style="max-width:650px">
+  <div class="text-center"><h2 class="fw-bold">{{ society }}</h2><div>{{ address }}</div><h4 class="mt-4">Maintenance Payment Receipt</h4></div><hr>
+  <div class="row mb-2"><div class="col-5 text-muted">Receipt Number</div><div class="col-7 fw-bold">{{ p.receipt_no or '—' }}</div></div>
+  {% for label,value in [('Member ID',p.member_code),('Member Name',p.name),('Flat Number',p.flat_no),('Payment Date',p.paid_at),('Amount Paid','₹%.2f'|format(p.amount)),('Payment Mode',('Cash' if p.mode in ['DEMO', 'CASH'] else p.mode)),('Transaction ID',p.txn_id),('Gateway Reference',p.gateway_payment_id or '—')] %}
+  <div class="row mb-2"><div class="col-5 text-muted">{{ label }}</div><div class="col-7">{{ value }}</div></div>
+  {% endfor %}
+  <div class="alert alert-success mt-3 text-center fw-bold">PAYMENT SUCCESSFUL</div>
+  <p class="text-center small text-muted">Computer-generated receipt. No signature required.</p>
+  <div class="d-flex gap-2"><a class="btn btn-primary flex-fill" href="{{ url_for('receipt_pdf', payment_id=p.id) }}">Download PDF</a><a class="btn btn-outline-secondary flex-fill" href="{{ url_for('member_dashboard') }}">Back to portal</a></div>
+</div>
+{% endblock %}

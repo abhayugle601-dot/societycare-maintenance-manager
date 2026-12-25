@@ -1,0 +1,8 @@
+Flask
+python-dotenv
+qrcode[pil]
+gspread
+google-auth
+razorpay
+reportlab
+gunicorn

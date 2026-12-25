@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Outstanding Bills</h3>
+<div class="card p-3 mb-3"><h5>Total Outstanding (including late fees)</h5><h2 class="text-danger">₹{{ "%.2f"|format(total_outstanding) }}</h2><p>Pending Bills: {{ bills|length }}</p></div>
+<div class="card p-3"><div class="table-responsive"><table class="table table-bordered table-striped"><thead class="table-dark"><tr><th>Member Code</th><th>Flat No.</th><th>Member Name</th><th>Month</th><th>Maintenance Due</th><th>Late Fee</th><th>Total Payable</th><th>Status</th></tr></thead><tbody>
+{% for b in bills %}<tr><td>{{ b.member_code }}</td><td>{{ b.flat_no }}</td><td>{{ b.member_name }}</td><td>{{ b.month }}</td><td>₹{{ "%.2f"|format(b.maintenance_due) }}</td><td>₹{{ "%.2f"|format(b.late_fee) }}</td><td class="fw-bold">₹{{ "%.2f"|format(b.payable) }}</td><td>{{ b.status }}</td></tr>{% else %}<tr><td colspan="8" class="text-center">No outstanding bills.</td></tr>{% endfor %}
+</tbody></table></div></div><a href="{{ url_for('manager_dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+{% endblock %}

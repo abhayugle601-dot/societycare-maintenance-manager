@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+  <div><h2>Hello, {{ member.name }}</h2><div class="text-muted">Flat {{ member.flat_no }} · {{ member.member_code }}</div></div>
+  <a href="{{ url_for('member_logout') }}" class="btn btn-outline-secondary">Logout</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-6"><div class="stat-card"><div class="text-muted">Outstanding Balance</div><div class="display-6 fw-bold">₹{{ "%.2f"|format(due) }}</div></div></div>
+  <div class="col-md-6"><div class="stat-card"><div class="text-muted">Monthly Maintenance</div><div class="display-6 fw-bold">₹{{ "%.2f"|format(member.monthly_amount) }}</div></div></div>
+</div>
+<div class="card p-3 mb-4">
+  <h4>My Bills</h4>
+  <form method="POST" action="{{ url_for('pay_selected_bills') }}" id="multiPaymentForm">
+    <div class="table-responsive"><table class="table align-middle">
+      <thead><tr><th>Select</th><th>Month</th><th>Bill No.</th><th>Maintenance + Penalty</th><th>Paid</th><th>Late Fee</th><th>Total Payable</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for b in bills %}
+        {% set outstanding = b.payable %}
+        <tr>
+          <td>{% if outstanding > 0 %}<input type="checkbox" class="form-check-input bill-checkbox" name="bill_ids" value="{{ b.id }}" data-amount="{{ '%.2f'|format(outstanding) }}">{% else %}—{% endif %}</td>
+          <td>{{ b.month }}</td><td>{{ b.bill_no or '—' }}</td>
+          <td>₹{{ "%.2f"|format(b.amount + b.penalty) }}</td><td>₹{{ "%.2f"|format(b.paid_amount) }}</td>
+          <td>₹{{ "%.2f"|format(b.late_fee) }}</td><td class="fw-bold">₹{{ "%.2f"|format(outstanding) }}</td><td>{{ b.status }}</td>
+        </tr>
+      {% else %}<tr><td colspan="8" class="text-muted">No bills available yet.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    <p class="small text-muted mb-2">Late fee: ₹50 for each older pending month. For the current month, the fee is ₹0 before the 10th and ₹50 from the 10th onward. A fee already paid for a bill is not charged again.</p>
+    <div class="border rounded p-3 mt-3">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div><div class="text-muted">Selected Bills Total (including late fee)</div><div class="fs-3 fw-bold text-success" id="selectedTotal">₹0.00</div><small class="text-muted" id="selectedCount">0 bills selected</small></div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" name="payment_mode" value="UPI_QR" class="btn btn-outline-primary" disabled>Pay by UPI QR</button>
+          <button type="submit" name="payment_mode" value="RAZORPAY" class="btn btn-primary" disabled>Pay by Razorpay</button>
+          <button type="submit" name="payment_mode" value="CASH" class="btn btn-danger" disabled>Cash</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="card p-3"><h4>Payment History</h4><div class="table-responsive"><table class="table">
+  <thead><tr><th>Date</th><th>Bill Reference(s)</th><th>Amount</th><th>Mode</th><th>Status</th><th>Receipt</th></tr></thead>
+  <tbody>{% for p in payments %}<tr>
+    <td>{{ p.paid_at or 'Pending' }}</td><td>{{ p.bill_reference }}</td><td>₹{{ "%.2f"|format(p.amount) }}</td><td>{{ 'Cash' if p.mode in ['DEMO', 'CASH'] else p.mode }}</td><td>{{ p.status }}</td>
+    <td>{% if p.status == 'Paid' %}<a class="btn btn-sm btn-primary" href="{{ url_for('receipt', payment_id=p.id) }}">View Receipt</a>{% else %}—{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="6" class="text-muted">No payments recorded yet.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const checks = [...document.querySelectorAll(".bill-checkbox")];
+  const total = document.getElementById("selectedTotal");
+  const countText = document.getElementById("selectedCount");
+  const buttons = [...document.querySelectorAll("#multiPaymentForm button[type=submit]")];
+  function update() {
+    let sum = 0, count = 0;
+    checks.forEach(c => { if (c.checked) { sum += Number(c.dataset.amount || 0); count++; } });
+    total.textContent = "₹" + sum.toFixed(2);
+    countText.textContent = count + (count === 1 ? " bill selected" : " bills selected");
+    buttons.forEach(b => b.disabled = count === 0 || sum <= 0);
+  }
+  checks.forEach(c => c.addEventListener("change", update)); update();
+});
+</script>
+{% endblock %}

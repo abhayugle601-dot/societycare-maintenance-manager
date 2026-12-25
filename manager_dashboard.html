@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap mb-4"><h2>Manager Dashboard</h2><a class="btn btn-outline-secondary" href="{{ url_for('manager_logout') }}">Logout</a></div>
+<div class="card p-3 mb-4"><h4>Google Sheets Integration</h4><p>Check the connection or retry confirmed payments that could not be appended earlier.</p><div class="d-flex flex-wrap gap-2"><form action="{{ url_for('manager_test_google_sheets') }}" method="POST"><button type="submit" class="btn btn-success">Test Google Sheets Connection</button></form><form action="{{ url_for('manager_retry_google_sheets_sync') }}" method="POST"><button type="submit" class="btn btn-outline-primary">Retry Pending Sheet Sync</button></form></div></div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="text-muted">Today's Collection</div><h3>₹{{ "%.2f"|format(today_collection) }}</h3></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="text-muted">Total Collection</div><h3>₹{{ "%.2f"|format(total_collection) }}</h3></div></div>
+  <div class="col-sm-6 col-lg-3"><a href="{{ url_for('outstanding_report') }}" class="text-decoration-none text-dark"><div class="stat-card"><div class="text-muted">Total Outstanding</div><h3 class="text-danger">₹{{ "%.2f"|format(outstanding) }}</h3><small class="text-primary">View member-wise details</small></div></a></div>
+  <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="text-muted">Total Members</div><h3>{{ members|length }}</h3></div></div>
+</div>
+<div class="card p-3 mb-4"><h4>Management Options</h4><div class="row g-2">
+  <div class="col-md-3 col-sm-6"><a class="btn btn-primary w-100" href="{{ url_for('manage_members') }}">Manage Members</a></div>
+  <div class="col-md-3 col-sm-6"><a class="btn btn-outline-primary w-100" href="{{ url_for('manage_members') }}">Member User Accounts</a></div>
+  <div class="col-md-3 col-sm-6"><a class="btn btn-outline-primary w-100" href="{{ url_for('manager_bills') }}">Billing Management</a></div>
+  <div class="col-md-3 col-sm-6"><a class="btn btn-danger w-100" href="{{ url_for('outstanding_report') }}">Outstanding Members</a></div>
+  <div class="col-md-3 col-sm-6"><a class="btn btn-outline-primary w-100" href="/manager/sheets">Google Sheets Setup</a></div>
+</div></div>
+<div class="card p-3 mb-4"><h4>Generate Monthly Maintenance Bills</h4><form action="{{ url_for('generate_bills') }}" method="POST" class="d-flex flex-wrap gap-2 align-items-end"><div><label class="form-label">Billing Month</label><input type="month" name="month" class="form-control" required></div><button type="submit" class="btn btn-primary">Generate Bills</button></form></div>
+<div class="card p-3 mb-4"><h4>UPI QR Payments Awaiting Manager Verification</h4><div class="alert alert-warning">Check the actual credit in the society bank account or bank statement, match the amount and payment request reference, then click Confirm Payment &amp; Generate Receipt once. A screenshot or member claim alone is not proof of payment.</div>
+<div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Date</th><th>Member</th><th>Flat</th><th>Bill Months</th><th>Amount</th><th>Request ID</th><th>Bank Verification</th></tr></thead><tbody>
+{% for p in pending_payments %}<tr><td>{{ p.paid_at }}</td><td>{{ p.name }}</td><td>{{ p.flat_no }}</td><td>{{ p.months or '—' }}</td><td>₹{{ "%.2f"|format(p.amount) }}</td><td>{{ p.txn_id }}</td><td><form method="POST" action="{{ url_for('manager_confirm_upi_payment', payment_id=p.id) }}"><button class="btn btn-sm btn-success" type="submit" onclick="return confirm('Have you verified the matching credit in the society bank account? This will mark the bills paid and generate the receipt.')">Confirm Payment &amp; Generate Receipt</button></form></td></tr>
+{% else %}<tr><td colspan="7" class="text-center text-muted">No pending UPI QR payments.</td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="card p-3"><h4>Recent Payments</h4><div class="table-responsive"><table class="table table-striped table-bordered"><thead class="table-dark"><tr><th>Date</th><th>Member</th><th>Flat</th><th>Month(s)</th><th>Amount</th><th>Mode</th><th>Status</th><th>Receipt No.</th></tr></thead><tbody>
+{% for p in payments %}<tr><td>{{ p.paid_at or '—' }}</td><td>{{ p.name }}</td><td>{{ p.flat_no }}</td><td>{{ p.month }}</td><td>₹{{ "%.2f"|format(p.amount) }}</td><td>{{ 'Cash' if p.mode in ['DEMO', 'CASH'] else p.mode }}</td><td>{{ p.status }}</td><td>{{ p.receipt_no or '—' }}</td></tr>{% else %}<tr><td colspan="8" class="text-center">No payments recorded.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

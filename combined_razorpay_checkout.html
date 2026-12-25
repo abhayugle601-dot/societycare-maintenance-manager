@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width:620px">
+  <h2>Razorpay Payment</h2><p>Member: {{ member.name }} · Flat {{ member.flat_no }}</p>
+  <p>Bill months: {{ description }}</p>
+  <h5>Payment breakdown</h5><div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Month</th><th>Maintenance Due</th><th>Late Fee</th><th>Total</th></tr></thead><tbody>
+  {% for bill in selected_bills %}<tr><td>{{ bill.month }}</td><td>₹{{ "%.2f"|format(bill.maintenance_due) }}</td><td>₹{{ "%.2f"|format(bill.late_fee) }}</td><td>₹{{ "%.2f"|format(bill.payable) }}</td></tr>{% endfor %}
+  </tbody></table></div><h3>Amount: ₹{{ "%.2f"|format(amount) }}</h3>
+  <div class="alert alert-info">Bills will be updated only after Razorpay confirms that the exact amount has been captured.</div>
+  <button id="rzp-button" class="btn btn-primary btn-lg">Continue to Secure Payment</button>
+  <a class="btn btn-link" href="{{ url_for('member_dashboard') }}">Cancel</a>
+</div>
+<form id="verify-form" method="POST" action="{{ url_for('verify_combined_payment') }}">
+  <input type="hidden" name="payment_record_id" value="{{ payment_id }}">
+  <input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_order_id"><input type="hidden" name="razorpay_signature">
+</form>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const options = {key: {{ key_id|tojson }}, amount: {{ amount_paise }}, currency: "INR", name: {{ society|tojson }},
+  description: {{ description|tojson }}, order_id: {{ order_id|tojson }},
+  handler: function (response) {
+    const f = document.getElementById("verify-form");
+    f.elements.razorpay_payment_id.value = response.razorpay_payment_id;
+    f.elements.razorpay_order_id.value = response.razorpay_order_id;
+    f.elements.razorpay_signature.value = response.razorpay_signature;
+    f.submit();
+  },
+  modal: {ondismiss: function () { window.location.href = {{ url_for('member_dashboard')|tojson }}; }},
+  theme: {color: "#0d6efd"}};
+const rzp = new Razorpay(options);
+document.getElementById("rzp-button").addEventListener("click", function(e){ rzp.open(); e.preventDefault(); });
+</script>
+{% endblock %}

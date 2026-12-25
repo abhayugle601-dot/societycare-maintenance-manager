@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<h2>Google Sheets Integration</h2><div class="card p-4"><ol>
+<li>Create a Google Sheet and a tab named <b>Payments</b>.</li>
+<li>Add the headers: Transaction ID, Payment Date, Member ID, Flat No, Member Name, Month, Amount, Mode, Status, Receipt No, Gateway Ref.</li>
+<li>Create a Google Cloud service account and enable Google Sheets API.</li>
+<li>Download its JSON credentials and save as <code>service-account.json</code> in the app folder.</li>
+<li>Share the spreadsheet with the service account email (Editor).</li>
+<li>Set <code>GOOGLE_SHEET_ID</code> and <code>GOOGLE_SERVICE_ACCOUNT_FILE</code> in your .env.</li>
+<li>Restart the app. Paid transactions will append to the Payments sheet.</li></ol><p class="alert alert-warning">If credentials are missing, the app still stores transactions in its local database. Sheet sync is optional.</p></div><a class="btn btn-outline-secondary mt-3" href="/manager">Back</a>{% endblock %}

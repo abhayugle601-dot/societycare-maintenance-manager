@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: society-maintenance-portal
+    runtime: python
+    buildCommand: pip install -r requirements-payment-update.txt
+    startCommand: gunicorn app:app --workers 2 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    disk:
+      name: society-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /var/data/society.db
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SOCIETY_NAME
+        sync: false
+      - key: SOCIETY_ADDRESS
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SOCIETY_UPI_ID
+        sync: false
+      - key: SOCIETY_UPI_NAME
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: GOOGLE_SHEET_ID
+        sync: false
+      - key: GOOGLE_SERVICE_ACCOUNT_FILE
+        sync: false
