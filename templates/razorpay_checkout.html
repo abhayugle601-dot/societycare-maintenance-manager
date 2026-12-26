@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card p-4 mx-auto" style="max-width:600px">
+    <h3>Secure Payment</h3>
+    <p>Amount: ₹{{ "%.2f"|format(amount/100) }}</p>
+    <button id="rzp-button" class="btn btn-primary w-100">
+        Continue to Payment
+    </button>
+</div>
+
+<form id="verify" action="/payment/verify" method="POST">
+    <input type="hidden" name="razorpay_payment_id" id="payment_id">
+    <input type="hidden" name="razorpay_order_id" id="order_id">
+    <input type="hidden" name="razorpay_signature" id="signature">
+    <input type="hidden" name="bill_id" value="{{ bill.id }}">
+</form>
+
+#<!-- तुमचा Razorpay JavaScript code येथे ठेवा -->
+
+{% endblock %}
+
+
+
+
+
+

@@ -1,0 +1,68 @@
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Combined Maintenance Payment</title>
+</head>
+<body>
+
+    <h2>Combined Maintenance Payment</h2>
+
+    <p><strong>Member:</strong> {{ member.name }}</p>
+    <p><strong>Flat No:</strong> {{ member.flat_no }}</p>
+
+    <h3>Selected Bills</h3>
+
+    {% for bill in selected_bills %}
+        <input type="hidden" name="bill_ids" value="{{ bill.id }}">
+        <p>
+            {{ bill.month }} -
+            ₹{{ "%.2f"|format(bill.outstanding) }}
+        </p>
+    {% endfor %}
+
+    <h3>Total Amount: ₹{{ "%.2f"|format(total_amount) }}</h3>
+
+    {% if society_qr_image %}
+
+        <h3>Scan QR Code to Pay</h3>
+
+        <img
+            src="{{ url_for('static', filename=society_qr_image) }}"
+            alt="Combined Payment QR"
+            style="width:280px; height:280px; object-fit:contain;"
+        >
+
+        <p>UPI ID: {{ society_upi_id }}</p>
+
+        <hr>
+
+        <h3>Cash Payment</h3>
+
+
+
+        <form method="POST" action="{{ url_for('pay_selected_bills') }}">
+
+            {% for bill in selected_bills %}
+                <input type="hidden"
+                       name="bill_ids"
+                       value="{{ bill.id }}">
+            {% endfor %}
+
+            <input type="hidden" name="payment_mode" value="CASH">
+
+            <button type="submit" style="background:#dc3545;color:#fff;border:0;border-radius:6px;padding:10px 16px;">
+                Cash Payment
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</body>
+</html>
+
+
