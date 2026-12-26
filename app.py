@@ -1289,20 +1289,20 @@ def generate_bills():
 
 
     
-
-
-
-
-
 # =========================================================
 # START APPLICATION
 # =========================================================
 
+# Initialize database for both Gunicorn hosting and local execution
+init_db()
+ensure_payment_allocations_table()
 
 if __name__ == "__main__":
-    init_db()
-    ensure_payment_allocations_table()
-
     app.run(debug=os.getenv("FLASK_DEBUG", "0").strip() == "1")
+
+
+
+
+
 
 
