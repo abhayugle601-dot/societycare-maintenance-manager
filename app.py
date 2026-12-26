@@ -1296,7 +1296,20 @@ def generate_bills():
 # Initialize database for both Gunicorn hosting and local execution
 init_db()
 ensure_payment_allocations_table()
+# Verify database initialization
+con = db()
 
+tables = con.execute("""
+    SELECT name
+    FROM sqlite_master
+    WHERE type='table'
+    ORDER BY name
+""").fetchall()
+
+app.logger.info("DATABASE PATH: %s", os.path.abspath(DB_PATH))
+app.logger.info("DATABASE TABLES: %s", [row["name"] for row in tables])
+
+con.close()
 if __name__ == "__main__":
     app.run(debug=os.getenv("FLASK_DEBUG", "0").strip() == "1")
 
